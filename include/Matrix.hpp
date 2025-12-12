@@ -36,7 +36,8 @@ public:
 
     // Utilities
     void print() const;
-    void randomize(); // He/Xavier initialization placeholder
+    void randomize(double min, double max); // Uniform distribution
+    void randomize(); // Default -1 to 1
 
 private:
     size_t _rows;

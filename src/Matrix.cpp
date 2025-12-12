@@ -147,10 +147,13 @@ void Matrix::print() const {
 }
 
 void Matrix::randomize() {
-    // Simple randomization for now, can be upgraded to He/Xavier later
+    randomize(-1.0, 1.0);
+}
+
+void Matrix::randomize(double min, double max) {
     std::random_device rd;
     std::mt19937 gen(rd());
-    std::uniform_real_distribution<> dis(-1.0, 1.0);
+    std::uniform_real_distribution<> dis(min, max);
 
     for (double& val : _data) {
         val = dis(gen);
