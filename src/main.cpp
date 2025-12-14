@@ -1,7 +1,12 @@
+#include "Network.hpp"
+#include "Parser.hpp"
 #include <iostream>
 #include <string>
 #include <vector>
 #include <cstring>
+#include <fstream>
+#include <algorithm>
+#include <random>
 
 void print_usage() {
     std::cout << "USAGE\n";
@@ -12,6 +17,41 @@ void print_usage() {
     std::cout << "\t--save\tSave neural network into SAVEFILE. Only works in train mode.\n";
     std::cout << "\tLOADFILE\tFile containing an artificial neural network\n";
     std::cout << "\tCHESSFILE\tFile containing chessboards\n";
+}
+
+// Helper to parse a line from the dataset
+// Returns true if successful, false if EOF or empty
+bool parse_line(const std::string& line, Matrix& input, Matrix& target) {
+    if (line.empty()) return false;
+
+    // 1. Parse Input (FEN)
+    // Parser::parseFEN stops at the first space, which is exactly what we want
+    // since FEN's first field is the board state.
+    input = Parser::parseFEN(line);
+
+    // 2. Parse Target (Label)
+    // We need to find "Checkmate", "Check", or "Nothing" in the line
+    // Target format: [Nothing, Check, Checkmate]
+    target = Matrix(1, 3, 0.0);
+    
+    if (line.find("Checkmate") != std::string::npos) {
+        target.at(0, 2) = 1.0;
+    } else if (line.find("Check") != std::string::npos) {
+        target.at(0, 1) = 1.0;
+    } else {
+        // Assume Nothing
+        target.at(0, 0) = 1.0;
+    }
+    return true;
+}
+
+std::string get_label(int index) {
+    switch (index) {
+        case 0: return "Nothing";
+        case 1: return "Check";
+        case 2: return "Checkmate";
+        default: return "Unknown";
+    }
 }
 
 int main(int argc, char **argv) {
@@ -26,7 +66,6 @@ int main(int argc, char **argv) {
             return 0;
         }
 
-        // Basic argument parsing skeleton
         bool train_mode = false;
         bool predict_mode = false;
         std::string save_file = "";
@@ -57,18 +96,88 @@ int main(int argc, char **argv) {
         if (train_mode && predict_mode) {
             throw std::runtime_error("Error: Cannot run in both train and predict mode");
         }
-
         if (!train_mode && !predict_mode) {
-            // Default behavior if not specified? Or error? 
-            // The usage implies one is required, but let's assume predict if not specified or handle error.
-            // For now, let's just print what we found.
+             // Default to predict if not specified, or error?
+             // Let's assume predict mode if not specified but files are present
+             predict_mode = true;
+        }
+        if (load_file.empty() || chess_file.empty()) {
+             throw std::runtime_error("Error: Missing LOADFILE or CHESSFILE");
         }
 
-        std::cout << "Mode: " << (train_mode ? "Train" : "Predict") << "\n";
-        std::cout << "Load File: " << load_file << "\n";
-        std::cout << "Chess File: " << chess_file << "\n";
-        if (!save_file.empty()) {
-            std::cout << "Save File: " << save_file << "\n";
+        // 1. Load Network
+        Network net;
+        net.load(load_file);
+
+        // 2. Open Chess File
+        std::ifstream file(chess_file);
+        if (!file.is_open()) {
+            throw std::runtime_error("Could not open chess file: " + chess_file);
+        }
+
+        std::vector<Matrix> inputs;
+        std::vector<Matrix> targets;
+        std::string line;
+
+        // Read all data
+        while (std::getline(file, line)) {
+            Matrix input(1, 64);
+            Matrix target(1, 3);
+            if (parse_line(line, input, target)) {
+                inputs.push_back(input);
+                targets.push_back(target);
+            }
+        }
+        file.close();
+
+        if (inputs.empty()) {
+            throw std::runtime_error("No valid data found in chess file");
+        }
+
+        // Dimension Check
+        if (net.getOutputSize() != 3) {
+             throw std::runtime_error("Network output size mismatch. Expected 3, got " + std::to_string(net.getOutputSize()));
+        }
+
+        // 3. Execute Mode
+        if (train_mode) {
+            // Shuffle Data
+            std::vector<size_t> indices(inputs.size());
+            for (size_t i = 0; i < inputs.size(); ++i) indices[i] = i;
+            
+            std::random_device rd;
+            std::mt19937 g(rd());
+            std::shuffle(indices.begin(), indices.end(), g);
+            
+            std::vector<Matrix> shuffled_inputs;
+            std::vector<Matrix> shuffled_targets;
+            shuffled_inputs.reserve(inputs.size());
+            shuffled_targets.reserve(inputs.size());
+            
+            for (size_t i : indices) {
+                shuffled_inputs.push_back(inputs[i]);
+                shuffled_targets.push_back(targets[i]);
+            }
+
+            std::cout << "Training on " << inputs.size() << " samples..." << std::endl;
+            // Hyperparameters
+            int epochs = 50; // Can be increased
+            double alpha = 0.01; // Learning rate
+
+            net.train(shuffled_inputs, shuffled_targets, epochs, alpha);
+
+            if (!save_file.empty()) {
+                net.save(save_file);
+            } else {
+                net.save(load_file); // Overwrite if no save file specified? Or save to default?
+                // The subject says: "Otherwise, it will be saved in the original LOADFILE."
+            }
+        } else {
+            // Predict Mode
+            for (size_t i = 0; i < inputs.size(); ++i) {
+                int result = net.predict(inputs[i]);
+                std::cout << get_label(result) << std::endl;
+            }
         }
 
         return 0;
