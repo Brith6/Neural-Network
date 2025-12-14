@@ -1,28 +1,37 @@
 NAME	=	my_torch_analyzer
+NAME_GEN =	my_torch_generator
 
 CC	=	g++
 
 RM	=	rm -f
 
-SRCS	=	src/main.cpp \
-		src/Matrix.cpp \
-		src/Parser.cpp
+COMMON_SRCS = src/Matrix.cpp \
+			  src/Layer.cpp \
+			  src/Network.cpp \
+			  src/Parser.cpp
 
-OBJS	=	$(SRCS:.cpp=.o)
+MAIN_SRCS	=	src/main.cpp $(COMMON_SRCS)
+GEN_SRCS	=	src/generator.cpp $(COMMON_SRCS)
+
+MAIN_OBJS	=	$(MAIN_SRCS:.cpp=.o)
+GEN_OBJS	=	$(GEN_SRCS:.cpp=.o)
 
 CPPFLAGS = -I ./include
 CXXFLAGS = -Wall -Wextra -Werror -std=c++17
 
-all:	$(NAME)
+all:	$(NAME) $(NAME_GEN)
 
-$(NAME):	$(OBJS)
-	$(CC) $(OBJS) -o $(NAME)
+$(NAME):	$(MAIN_OBJS)
+	$(CC) $(MAIN_OBJS) -o $(NAME)
+
+$(NAME_GEN):	$(GEN_OBJS)
+	$(CC) $(GEN_OBJS) -o $(NAME_GEN)
 
 clean:
-	$(RM) $(OBJS)
+	$(RM) $(MAIN_OBJS) $(GEN_OBJS)
 
 fclean: clean
-	$(RM) $(NAME)
+	$(RM) $(NAME) $(NAME_GEN)
 
 re: fclean all
 
