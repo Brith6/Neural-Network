@@ -161,8 +161,8 @@ int main(int argc, char **argv) {
 
             std::cout << "Training on " << inputs.size() << " samples..." << std::endl;
             // Hyperparameters
-            int epochs = 50; // Can be increased
-            double alpha = 0.01; // Learning rate
+            int epochs = 200; // Can be increased
+            double alpha = 0.005; // Learning rate
 
             net.train(shuffled_inputs, shuffled_targets, epochs, alpha);
 
