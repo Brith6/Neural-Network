@@ -4,7 +4,7 @@ This project implements a generic neural network library in C++ (from scratch) t
 
 The main goal of this project is to analyze chessboards given in Forsyth–Edwards Notation (FEN) and predict the game state:
  - **Check**
- - **Checkmate**
+ - **Checkmate** 
  - **Nothing**
 
 ## Project Structure
