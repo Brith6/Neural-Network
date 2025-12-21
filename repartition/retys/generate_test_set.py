@@ -87,7 +87,7 @@ def generate_test_set(output_dir, num_positions_per_category=500):
         with open(filename, "w") as f:
             for fen in positions[:num_positions_per_category]:
                 f.write(f"{fen} {category}\n")
-        print(f"✓ Saved {len(positions[:num_positions_per_category])} '{category}' positions to {filename}")
+        print(f"Saved {len(positions[:num_positions_per_category])} '{category}' positions to {filename}")
     
 
     combined_file = os.path.join(output_dir, "test_combined.txt")
@@ -101,7 +101,7 @@ def generate_test_set(output_dir, num_positions_per_category=500):
         random.shuffle(all_positions)
         f.writelines(all_positions)
     
-    print(f"✓ Saved combined test set ({len(all_positions)} positions) to {combined_file}")
+    print(f"Saved combined test set ({len(all_positions)} positions) to {combined_file}")
     print("=" * 60)
     print("Test dataset generation complete!")
     print(f"\nDataset split: 80% training (original) / 20% validation (test)")
