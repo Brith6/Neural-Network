@@ -1,6 +1,6 @@
 # My_Torch - Chessboard Analyzer
 
-Ce projet implémente une bibliothèque de réseaux de neurones générique en C++ (from scratch) pour analyser des états de jeux d'échecs.
+This project implements a generic neural network library in C++ (from scratch) to analyze chess game states.
 
 The main goal of this project is to analyze chessboards given in Forsyth–Edwards Notation (FEN) and predict the game state:
  - **Check**
