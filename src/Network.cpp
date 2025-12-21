@@ -105,7 +105,7 @@ void Network::save(const std::string& filename) const {
     }
     
     file.close();
-    std::cout << "Network saved to " << filename << std::endl;
+    // std::cout << "Network saved to " << filename << std::endl;
 }
 
 void Network::load(const std::string& filename) {
@@ -153,7 +153,7 @@ void Network::load(const std::string& filename) {
     }
 
     file.close();
-    std::cout << "Network loaded from " << filename << std::endl;
+    // std::cout << "Network loaded from " << filename << std::endl;
 }
 
 size_t Network::getOutputSize() const {
