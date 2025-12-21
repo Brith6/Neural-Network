@@ -27,7 +27,7 @@ def generate_test_set(output_dir, num_positions_per_category=500):
         output_dir: Directory where test datasets will be saved
         num_positions_per_category: Number of positions to generate per category
     """
-    # Create output directory if it doesn't exist
+
     os.makedirs(output_dir, exist_ok=True)
     
     categories = {
@@ -39,18 +39,18 @@ def generate_test_set(output_dir, num_positions_per_category=500):
     print("Generating test datasets for validation...")
     print("=" * 60)
     
-    # Generate diverse positions until we have enough for each category
+
     attempts = 0
     max_attempts = num_positions_per_category * 50  # Safety limit
     
     while attempts < max_attempts:
-        # Check if we have enough positions in all categories
+
         if all(len(positions) >= num_positions_per_category for positions in categories.values()):
             break
         
         board = chess.Board()
         
-        # Random game length for diversity
+
         num_moves = random.randint(10, 60)
         
         for _ in range(num_moves):
@@ -61,27 +61,27 @@ def generate_test_set(output_dir, num_positions_per_category=500):
             if not legal_moves:
                 break
             
-            # Make a random move
+
             move = random.choice(legal_moves)
             board.push(move)
             
-            # Get the label for this position
+
             label = get_label(board)
             
-            # Add to appropriate category if we need more
+
             if len(categories[label]) < num_positions_per_category:
                 categories[label].append(board.fen())
         
         attempts += 1
         
-        # Progress indicator
+
         total_generated = sum(len(positions) for positions in categories.values())
         if total_generated % 50 == 0:
             print(f"Progress: {total_generated}/{num_positions_per_category * 3} positions", end="\r")
     
     print("\n" + "=" * 60)
     
-    # Save each category to separate files
+
     for category, positions in categories.items():
         filename = os.path.join(output_dir, f"test_{category}.txt")
         with open(filename, "w") as f:
@@ -89,7 +89,7 @@ def generate_test_set(output_dir, num_positions_per_category=500):
                 f.write(f"{fen} {category}\n")
         print(f"✓ Saved {len(positions[:num_positions_per_category])} '{category}' positions to {filename}")
     
-    # Create a combined test file with shuffled data
+
     combined_file = os.path.join(output_dir, "test_combined.txt")
     with open(combined_file, "w") as f:
         all_positions = []
@@ -97,7 +97,7 @@ def generate_test_set(output_dir, num_positions_per_category=500):
             for fen in positions[:num_positions_per_category]:
                 all_positions.append(f"{fen} {category}\n")
         
-        # Shuffle to avoid category clustering
+
         random.shuffle(all_positions)
         f.writelines(all_positions)
     
