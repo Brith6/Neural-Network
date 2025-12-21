@@ -3,6 +3,7 @@
 #include <fstream>
 #include <vector>
 #include <string>
+#include <cstring> // Required for strcmp
 
 void print_usage() {
     std::cout << "USAGE\n";
@@ -13,8 +14,6 @@ void print_usage() {
 }
 
 // Helper to read config file
-// Format expected: Space separated integers representing layer sizes
-// Example: 64 32 16 1
 std::vector<int> read_config(const std::string& filename) {
     std::ifstream file(filename);
     if (!file.is_open()) {
@@ -30,12 +29,21 @@ std::vector<int> read_config(const std::string& filename) {
 }
 
 int main(int argc, char **argv) {
-    if (argc < 3 || (argc - 1) % 2 != 0) {
-        print_usage();
-        return 84;
-    }
-
     try {
+        // --- 1. Handle --help (Must return 0) ---
+        if (argc == 2 && strcmp(argv[1], "--help") == 0) {
+            print_usage();
+            return 0;
+        }
+
+        // --- 2. Check Argument Count (Must return 84) ---
+        // We need pairs of arguments (config + count), so argc must be odd (1 + 2*N) and >= 3
+        if (argc < 3 || (argc - 1) % 2 != 0) {
+            print_usage();
+            return 84;
+        }
+
+        // --- 3. Main Logic ---
         for (int i = 1; i < argc; i += 2) {
             std::string config_file = argv[i];
             int count = std::stoi(argv[i+1]);
@@ -50,19 +58,11 @@ int main(int argc, char **argv) {
                 
                 // Build network from topology
                 for (size_t j = 0; j < topology.size() - 1; ++j) {
-                    // Last layer usually uses Sigmoid (for probability) or Softmax
-                    // Hidden layers use ReLU usually
-                    // For this project:
-                    // Output layer (last one): Sigmoid (if binary/multi-label) or Softmax.
-                    // Hidden layers: Sigmoid or ReLU.
-                    // Let's default to ReLU for hidden, Sigmoid for output.
-                    
                     ActivationType act = (j == topology.size() - 2) ? ActivationType::SIGMOID : ActivationType::RELU;
                     net.addLayer(Layer(topology[j], topology[j+1], act));
                 }
 
                 // Generate filename: config_file_name_N.nn
-                // Remove extension from config file if present
                 std::string base_name = config_file;
                 size_t lastindex = base_name.find_last_of("."); 
                 if (lastindex != std::string::npos) { 
@@ -75,6 +75,9 @@ int main(int argc, char **argv) {
         }
     } catch (const std::exception& e) {
         std::cerr << "Error: " << e.what() << std::endl;
+        return 84;
+    } catch (...) {
+        std::cerr << "Unknown error occurred." << std::endl;
         return 84;
     }
 
