@@ -41,7 +41,7 @@ def generate_test_set(output_dir, num_positions_per_category=500):
     
 
     attempts = 0
-    max_attempts = num_positions_per_category * 50  # Safety limit
+    max_attempts = num_positions_per_category * 50
     
     while attempts < max_attempts:
 
